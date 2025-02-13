@@ -60,16 +60,13 @@ describe("Player", () => {
 		expect(player.getHand()).toEqual([]);
 		expect(player.getReturnPile()).toEqual([card1, card2]);
 	});
-	
-	test("handToString should return correct string representation of hand", () => {
-		const card1 = new Card("♠", "A");
-		const card2 = new Card("♥", "K");
-		player.receiveCards([card1, card2]);
 
+	test("handToString should return correct string representation of hand", () => {
 		expect(player.handToString()).toBe("A♠, K♥");
 	});
 
 	test("handToString should return empty string if hand is empty", () => {
+		player.hardReset();
 		expect(player.handToString()).toBe("");
 	});
 });

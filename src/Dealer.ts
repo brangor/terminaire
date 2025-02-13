@@ -8,10 +8,9 @@ export default class Dealer {
 
 	constructor(players: Array<Player>) {
 		this.players = players;
-
-		this.deck = new Deck();
+		console.log("Initializing Dealer with players: ", players.map(player => player.name));
+		this.deck = Deck.generateStandardDeck();
 		this.deck.shuffle();
-		this.dealCardsToPlayers(5);
 	}
 
 	dealCardsToPlayers(handSize: number) {

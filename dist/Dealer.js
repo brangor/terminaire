@@ -7,9 +7,9 @@ const Deck_1 = __importDefault(require("./Deck"));
 class Dealer {
     constructor(players) {
         this.players = players;
-        this.deck = new Deck_1.default();
+        console.log("Initializing Dealer with players: ", players.map(player => player.name));
+        this.deck = Deck_1.default.generateStandardDeck();
         this.deck.shuffle();
-        this.dealCardsToPlayers(5);
     }
     dealCardsToPlayers(handSize) {
         this.players.forEach(player => {

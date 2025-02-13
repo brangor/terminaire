@@ -11,6 +11,7 @@ describe("Dealer", () => {
 		player1 = new Player("Alice");
 		player2 = new Player("Bob");
 		dealer = new Dealer([player1, player2]);
+		dealer.dealCardsToPlayers(5);
 	});
 
 	test("should initialize with players and shuffled deck", () => {
@@ -24,9 +25,10 @@ describe("Dealer", () => {
 	});
 
 	test("should receive player cards and discard them", () => {
-		const card1 = new Card("♠", "A");
-		const card2 = new Card("♥", "K");
+		const card1 = player1.getHand()[0];
+		const card2 = player1.getHand()[1];
 		player1.returnCards([card1, card2]);
+		
 		dealer.receivePlayerCards();
 		expect(dealer.deck.discards).toContain(card1);
 		expect(dealer.deck.discards).toContain(card2);

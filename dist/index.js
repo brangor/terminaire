@@ -11,5 +11,5 @@ const players = [
 ];
 const dealer = new Dealer_1.default(players);
 dealer.dealCardsToPlayers(5);
-console.log("Player 1: ", players[0].handToString());
-console.log("Player 2: ", players[1].handToString());
+console.log(players[0].name, ": ", players[0].handToString());
+console.log(players[1].name, ": ", players[1].handToString());
