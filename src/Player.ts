@@ -1,3 +1,4 @@
+import readlineSync from 'readline-sync';
 import type { HandType } from "./types";
 import Card from "./Card";
 
@@ -133,6 +134,37 @@ export default class Player {
 
 		const hand = new Hand(this.cards, this.selectedCards);
 		return hand.display();
+	}
+
+	interactiveSelect() {
+		let currentIndex = 0;
+		while (true) {
+			console.log(this.handToString());
+			console.log(`Use arrow keys or WASD to navigate, space to select/deselect, enter to finish.`);
+			console.log(`Current selection: ${this.cards[currentIndex].toString()}`);
+
+			const key = readlineSync.keyIn('', { hideEchoBack: true, mask: '', limit: 'wasd \rqABCD' });
+			console.log(`Key pressed: ${key}`);
+
+			if (key === 'w' || key === 'A') { // 'w' or up arrow
+					currentIndex = (currentIndex - 1 + this.cards.length) % this.cards.length;
+			} else if (key === 's' || key === 'B') { // 's' or down arrow
+					currentIndex = (currentIndex + 1) % this.cards.length;
+			} else if (key === 'a' || key === 'D') { // 'a' or left arrow
+					currentIndex = (currentIndex - 1 + this.cards.length) % this.cards.length;
+			} else if (key === 'd' || key === 'C') { // 'd' or right arrow
+					currentIndex = (currentIndex + 1) % this.cards.length;
+			} else if (key === ' ') {
+						const card = this.cards[currentIndex];
+						if (this.selectedCards.includes(card)) {
+								this.deselectCard(card);
+						} else {
+								this.selectCard(card);
+						}
+				} else if (key === 'q') {
+					return;
+				}
+		}
 	}
 }
 

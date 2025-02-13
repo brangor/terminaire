@@ -1,5 +1,9 @@
 "use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
 Object.defineProperty(exports, "__esModule", { value: true });
+const readline_sync_1 = __importDefault(require("readline-sync"));
 class Player {
     constructor(name, cards = []) {
         this.cards = [];
@@ -115,6 +119,40 @@ class Player {
         }
         const hand = new Hand(this.cards, this.selectedCards);
         return hand.display();
+    }
+    interactiveSelect() {
+        let currentIndex = 0;
+        while (true) {
+            console.log(this.handToString());
+            console.log(`Use arrow keys or WASD to navigate, space to select/deselect, enter to finish.`);
+            console.log(`Current selection: ${this.cards[currentIndex].toString()}`);
+            const key = readline_sync_1.default.keyIn('', { hideEchoBack: true, mask: '', limit: 'wasd \rqxABCD' });
+            console.log(`Key pressed: ${key}`);
+            if (key === 'w' || key === 'A') { // 'w' or up arrow
+                currentIndex = (currentIndex - 1 + this.cards.length) % this.cards.length;
+            }
+            else if (key === 's' || key === 'B') { // 's' or down arrow
+                currentIndex = (currentIndex + 1) % this.cards.length;
+            }
+            else if (key === 'a' || key === 'D') { // 'a' or left arrow
+                currentIndex = (currentIndex - 1 + this.cards.length) % this.cards.length;
+            }
+            else if (key === 'd' || key === 'C') { // 'd' or right arrow
+                currentIndex = (currentIndex + 1) % this.cards.length;
+            }
+            else if (key === ' ') {
+                const card = this.cards[currentIndex];
+                if (this.selectedCards.includes(card)) {
+                    this.deselectCard(card);
+                }
+                else {
+                    this.selectCard(card);
+                }
+            }
+            else if (key === 'x' || key === 'q') {
+                return;
+            }
+        }
     }
 }
 exports.default = Player;
