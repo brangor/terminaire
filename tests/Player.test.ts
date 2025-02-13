@@ -107,6 +107,51 @@ describe("Player", () => {
 		
 		expect(player.handToString().trim()).toEqual(expectedDisplay);
 	});
+	
+	test("handToString should return correct string representation of larger hands", () => {
+		player.receiveCards([new Card("♣", "X"), new Card("♦", "2")]);
+
+		player.selectCard(player.cards[0]);
+		player.selectCard(player.cards[1]);
+		
+		const expectedDisplay = 
+`┏━━┏━━━┓     
+┃♠A┃♥K♥┠──┌───┐
+┗━━┗━━━┩♣X│♦2♦│
+       └──└───┘`.trim();
+
+		expect(player.handToString().trim()).toEqual(expectedDisplay);
+	});
+	
+	test("handToString should return correct string representation of larger hands 2", () => {
+		player.receiveCards([new Card("♣", "A"), new Card("♦", "A"), new Card('♠', 'X')]);
+
+		player.selectCard(player.cards[3]);
+		player.selectCard(player.cards[4]);
+		
+		const expectedDisplay = 
+`         ┏━━┏━━━┓
+┌──┌──┌──┃♦A┃♠X♠┃
+│♠A│♥K│♣A┗┯━┗━━━┛
+└──└──└───┘    `.trim();
+
+		expect(player.handToString().trim()).toEqual(expectedDisplay);
+	});
+	
+	test("handToString should return correct string representation of larger hands 3", () => {
+		player.receiveCards([new Card("♣", "A"), new Card("♦", "A")]);
+
+		player.selectCard(player.cards[1]);
+		player.selectCard(player.cards[2]);
+		
+		const expectedDisplay = 
+`   ┏━━┏━━━┓  
+┌──┃♥K┃♣A♣┠───┐
+│♠A┗┯━┗━━━┩♦A♦│
+└───┘     └───┘`.trim();
+
+		expect(player.handToString().trim()).toEqual(expectedDisplay);
+	});
 
 	test("handToString should return empty string if hand is empty", () => {
 		player.hardReset();

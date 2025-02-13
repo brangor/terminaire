@@ -30,6 +30,11 @@ export default class Deck implements DeckType {
 		return new Deck(cards);
 	}
 
+	// see what the top card is
+	viewDeck(): Card {
+		return this.cards[0];
+	}
+
 	shuffle() {
 		for (let i = this.cards.length - 1; i > 0; i--) {
 			const j = Math.floor(Math.random() * (i + 1));
@@ -66,5 +71,38 @@ export default class Deck implements DeckType {
 		this.cards.push(...this.discards);
 		this.discards = [];
 		this.shuffle();
+	}
+
+	displayDeck() {
+		const deckGlyphs = {
+			cardStart: [
+				"┌",
+				"│",
+				"└"
+			],
+			cardEnd: [
+				"──┐",
+				"░░│",
+				"──┘"
+			],
+			cardEndFaceUp: [
+				"──┐",
+				"{rank}{suit}│",
+				"──┘"
+			]
+		}
+
+		const topCard = this.viewDeck();
+		let topCardTemplate = topCard.isFaceUp ? 
+			deckGlyphs.cardEndFaceUp[1].replace("{suit}", topCard.suit).replace("{rank}", topCard.rank) :
+			deckGlyphs.cardEnd[1];
+
+		const stackOutput = [
+			deckGlyphs.cardStart[0].repeat(this.cards.length - 1) + deckGlyphs.cardEnd[0],
+			deckGlyphs.cardStart[1].repeat(this.cards.length - 1) + topCardTemplate,
+			deckGlyphs.cardStart[2].repeat(this.cards.length - 1) + deckGlyphs.cardEnd[2],
+		]
+
+		console.log(stackOutput);
 	}
 }

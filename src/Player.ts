@@ -133,7 +133,6 @@ export default class Player {
 
 		const hand = new Hand(this.cards, this.selectedCards);
 		return hand.display();
-		//return this.cards.map(card => card.toString()).join(', ');
 	}
 }
 
@@ -154,7 +153,7 @@ const handTemplates = {
 				"└──"
 			],
 			"unselectedPrevious": [
-				"",
+				" ",
 				"┌──",
 				"│",
 				"└──"
@@ -164,10 +163,6 @@ const handTemplates = {
 				"",
 				"",
 				""
-				//"  ",
-				//"┠──",
-				//"┩",
-				//"└──"
 			]
 		}, 
 		"enders": {
@@ -196,7 +191,7 @@ const handTemplates = {
 			"┏━━",
 			"┃{suit}{rank}",
 			"",
-			""
+			" "
 		],
 		"starters": {
 			"rowStart": [
@@ -226,7 +221,7 @@ const handTemplates = {
 				"━┓",
 				"{suit}┠──",
 				"━┩",
-				"  └──"
+				" └──"
 			],
 			"selectedNext": [
 				"",
