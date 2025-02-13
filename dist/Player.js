@@ -110,7 +110,10 @@ class Player {
         this.currentSortType = 'suit';
     }
     handToString() {
-        const hand = new Hand([this.cards[2], this.cards[3]], []); // [this.cards[2], this.cards[3]])
+        if (this.cards.length === 0) {
+            return "";
+        }
+        const hand = new Hand(this.cards, this.selectedCards);
         return hand.display();
         //return this.cards.map(card => card.toString()).join(', ');
     }
@@ -126,7 +129,7 @@ const handTemplates = {
         ],
         "starters": {
             "rowStart": [
-                "",
+                " ",
                 "┌──",
                 "│",
                 "└──"
@@ -138,10 +141,14 @@ const handTemplates = {
                 "└──"
             ],
             "selectedPrevious": [
-                "  ",
-                "┠──",
-                "┩",
-                "└──"
+                "",
+                "",
+                "",
+                ""
+                //"  ",
+                //"┠──",
+                //"┩",
+                //"└──"
             ]
         },
         "enders": {
@@ -152,7 +159,7 @@ const handTemplates = {
                 ""
             ],
             "rowEnd": [
-                " ",
+                "",
                 "─┐",
                 "{suit}│",
                 "─┘"
@@ -180,7 +187,7 @@ const handTemplates = {
                 "  "
             ],
             "selectedPrevious": [
-                "", "", "", ""
+                "", "", "┗━━", "  "
             ],
             "unselectedPrevious": [
                 "",
@@ -188,25 +195,19 @@ const handTemplates = {
                 "┗┯━",
                 "─┘"
             ],
-            "selectedNext": [
-                "",
-                "",
-                "",
-                ""
-            ],
         },
         "enders": {
             "rowEnd": [
                 "━┓",
                 "{suit}┃",
                 "━┛",
-                "  "
+                " "
             ],
             "unselectedNext": [
                 "━┓",
-                "{suit}┠",
-                "┯┛",
-                "  "
+                "{suit}┠──",
+                "━┩",
+                "  └──"
             ],
             "selectedNext": [
                 "",
@@ -225,17 +226,21 @@ class Hand {
     display() {
         const lines = ["", "", "", ""];
         this.cards.forEach((card, index) => {
+            if (!card)
+                return; // Skip undefined cards
             const isSelected = this.selectedCards.includes(card);
             const template = isSelected ? handTemplates.selected : handTemplates.standard;
             const isFirstInRow = index === 0;
             const isLastInRow = index === this.cards.length - 1;
-            const starters = isFirstInRow ? template.starters.rowStart : (isSelected ? template.starters.selectedPrevious : template.starters.unselectedPrevious);
-            const enders = isLastInRow ? template.enders.rowEnd : (isSelected ? template.enders.selectedNext : template.enders.unselectedNext);
+            const selectedPrevious = this.selectedCards.includes(this.cards[index - 1]);
+            const selectedNext = this.selectedCards.includes(this.cards[index + 1]);
+            const starters = isFirstInRow ? template.starters.rowStart : (selectedPrevious ? template.starters.selectedPrevious : template.starters.unselectedPrevious);
+            const enders = isLastInRow ? template.enders.rowEnd : (selectedNext ? template.enders.selectedNext : template.enders.unselectedNext);
             lines[0] += starters[0] + template.guts[0] + enders[0];
             lines[1] += starters[1] + template.guts[1].replace("{suit}", card.suit).replace("{rank}", card.rank) + enders[1].replace("{suit}", card.suit);
             lines[2] += starters[2] + template.guts[2].replace("{suit}", card.suit).replace("{rank}", card.rank) + enders[2].replace("{suit}", card.suit);
             lines[3] += starters[3] + template.guts[3] + enders[3];
         });
-        return lines.join("\n");
+        return "\n" + lines.join("\n");
     }
 }

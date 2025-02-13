@@ -10,6 +10,8 @@ const players = [
     new Player_1.default("Sal")
 ];
 const dealer = new Dealer_1.default(players);
-dealer.dealCardsToPlayers(5);
-console.log(players[0].name, ": ", players[0].handToString());
-console.log(players[1].name, ": ", players[1].handToString());
+dealer.dealCardsToPlayers(2);
+players[0].selectCard(players[0].cards[0]);
+players[1].selectCard(players[1].cards[1]);
+console.log(players[0].name, ":\n", players[0].handToString());
+console.log(players[1].name, ":\n", players[1].handToString());

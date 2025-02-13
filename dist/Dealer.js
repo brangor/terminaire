@@ -7,13 +7,11 @@ const Deck_1 = __importDefault(require("./Deck"));
 class Dealer {
     constructor(players) {
         this.players = players;
-        console.log("Initializing Dealer with players: ", players.map(player => player.name));
         this.deck = Deck_1.default.generateStandardDeck();
         this.deck.shuffle();
     }
     dealCardsToPlayers(handSize) {
         this.players.forEach(player => {
-            console.log("Dealing cards to player ", player.name);
             while (player.getHand().length < handSize) {
                 if (this.deck.cards.length === 0) {
                     this.deck.shuffleInDiscards();

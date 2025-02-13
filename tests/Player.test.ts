@@ -63,9 +63,47 @@ describe("Player", () => {
 
 	test("handToString should return correct string representation of hand", () => {
 		const expectedDisplay = 
-`┌──┌───┐
+`
+┌──┌───┐
 │♠A│♥K♥│
 └──└───┘`.trim();
+		
+		expect(player.handToString().trim()).toEqual(expectedDisplay);
+	});
+
+	test("handToString should return correct string representation of fully selected hand", () => {
+		player.selectCard(player.cards[0]);
+		player.selectCard(player.cards[1]);
+		
+		const expectedDisplay = 
+`
+┏━━┏━━━┓
+┃♠A┃♥K♥┃
+┗━━┗━━━┛`.trim();
+		
+		expect(player.handToString().trim()).toEqual(expectedDisplay);
+	});
+
+	test("handToString should return correct string representation of hand with only first card selected", () => {
+		player.selectCard(player.cards[0]);
+		
+		const expectedDisplay = 
+`┏━━━┓  
+┃♠A♠┠───┐
+┗━━━┩♥K♥│
+    └───┘`.trim();
+		
+		expect(player.handToString().trim()).toEqual(expectedDisplay);
+	});
+	
+	test("handToString should return correct string representation of hand with only second card selected", () => {
+		player.selectCard(player.cards[1]);
+		
+		const expectedDisplay = 
+`   ┏━━━┓
+┌──┃♥K♥┃
+│♠A┗┯━━┛
+└───┘ `.trim();
 		
 		expect(player.handToString().trim()).toEqual(expectedDisplay);
 	});
