@@ -1,0 +1,55 @@
+import Player from "./Player";
+import Deck from "./Deck";
+import Card from "./Card";
+
+export default class Dealer {
+	players: Array<Player>;
+	deck: Deck;
+
+	constructor(players: Array<Player>) {
+		this.players = players;
+
+		this.deck = new Deck();
+		this.deck.shuffle();
+		this.dealCardsToPlayers(5);
+	}
+
+	dealCardsToPlayers(handSize: number) {
+		this.players.forEach(player => {
+			console.log("Dealing cards to player ", player.name);
+			while(player.getHand().length < handSize) {
+				if (this.deck.cards.length === 0) {
+					this.deck.shuffleInDiscards();
+					if (this.deck.cards.length === 0) {
+						// Break the loop if the deck is still empty after shuffling in discards
+						break;
+					}
+				}
+				
+				const drawSize = handSize - player.getHand().length;
+				const cardDeal = this.deck.drawOffTheTop(drawSize);
+				player.receiveCards(cardDeal);
+			}
+		});
+	}
+
+	receivePlayerCards() {
+		this.players.forEach(player => {
+			const playerReturnCards = player.transferReturnPile();
+			this.deck.discardMany(playerReturnCards);
+		});
+	}
+
+	static compareHands(firstHand: Array<Card>, secondHand: Array<Card>): number {
+		const firstHandValue = firstHand.reduce((sum, card) => sum + card.value(), 0);
+		const secondHandValue = secondHand.reduce((sum, card) => sum + card.value(), 0);
+
+		if (firstHandValue > secondHandValue) {
+			return 1;
+		} else if (firstHandValue < secondHandValue) {
+			return -1;
+		} else {
+			return 0;
+		}
+	}
+}
