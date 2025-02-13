@@ -62,11 +62,17 @@ describe("Player", () => {
 	});
 
 	test("handToString should return correct string representation of hand", () => {
-		expect(player.handToString()).toBe("A♠, K♥");
+		const expectedDisplay = 
+`┌──┌───┐
+│♠A│♥K♥│
+└──└───┘`.trim();
+		
+		expect(player.handToString().trim()).toEqual(expectedDisplay);
 	});
 
 	test("handToString should return empty string if hand is empty", () => {
 		player.hardReset();
-		expect(player.handToString()).toBe("");
+		expect(player.handToString().trim()).toEqual("");
 	});
+
 });

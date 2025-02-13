@@ -1,3 +1,4 @@
+import type { HandType } from "./types";
 import Card from "./Card";
 
 type SortType = 'none' | 'suit' | 'rank';
@@ -128,6 +129,146 @@ export default class Player {
 	}
 
 	handToString(): string {
-		return this.cards.map(card => card.toString()).join(', ');
+		if (this.cards.length === 0) { return ""; }
+
+		const hand = new Hand(this.cards, this.selectedCards);
+		return hand.display();
+		//return this.cards.map(card => card.toString()).join(', ');
+	}
+}
+
+
+const handTemplates = {
+	"standard": {
+		"guts": [
+			"  ",
+			"",
+			"{suit}{rank}",
+			""
+		],
+		"starters": {
+			"rowStart": [
+				"",
+				"┌──",
+				"│",
+				"└──"
+			],
+			"unselectedPrevious": [
+				"",
+				"┌──",
+				"│",
+				"└──"
+			],
+			"selectedPrevious": [
+				"  ",
+				"┠──",
+				"┩",
+				"└──"
+			]
+		}, 
+		"enders": {
+			"unselectedNext" : [
+				"",
+				"",
+				"",
+				""
+			],
+			"rowEnd": [
+				" ",
+				"─┐",
+				"{suit}│",
+				"─┘"
+			],
+			"selectedNext": [
+				"",
+				"",
+				"",
+				""
+			],
+		}
+	},
+	"selected": {
+		"guts":[ 
+			"┏━━",
+			"┃{suit}{rank}",
+			"",
+			""
+		],
+		"starters": {
+			"rowStart": [
+				"",
+				"",
+				"┗━━",
+				"  "
+			],
+			"selectedPrevious": [
+				"","","",""
+			],
+			"unselectedPrevious": [
+				"",
+				"",
+				"┗┯━",
+				"─┘"
+			],
+			"selectedNext": [
+				"",
+				"",
+				"",
+				""
+			],
+		},
+		"enders": {
+			"rowEnd": [
+				"━┓",
+				"{suit}┃",
+				"━┛",
+				"  "
+			],
+			"unselectedNext": [
+				"━┓",
+				"{suit}┠",
+				"┯┛",
+				"  "
+			],
+			"selectedNext": [
+				"",
+				"",
+				"",
+				""
+			],
+		}
+	}
+}
+
+class Hand implements HandType {
+	cards: Array<Card>;
+	selectedCards: Array<Card>;
+
+	constructor(cards: Array<Card>, selected: Array<Card>) {
+		this.cards = cards;
+		this.selectedCards = selected;
+	}
+
+	display(): string {
+		const lines: string[] = ["", "", "", ""];
+
+		this.cards.forEach((card, index) => {
+			if (!card) return; // Skip undefined cards
+
+			const isSelected = this.selectedCards.includes(card);
+			const template = isSelected ? handTemplates.selected : handTemplates.standard;
+			const isFirstInRow = index === 0;
+			const isLastInRow = index === this.cards.length - 1;
+
+			const starters = isFirstInRow ? template.starters.rowStart : (isSelected ? template.starters.selectedPrevious : template.starters.unselectedPrevious);
+			const enders = isLastInRow ? template.enders.rowEnd : (isSelected ? template.enders.selectedNext : template.enders.unselectedNext);
+
+			lines[0] += starters[0] + template.guts[0] + enders[0];
+			lines[1] += starters[1] + template.guts[1].replace("{suit}", card.suit).replace("{rank}", card.rank) + enders[1].replace("{suit}", card.suit);
+			lines[2] += starters[2] + template.guts[2].replace("{suit}", card.suit).replace("{rank}", card.rank) + enders[2].replace("{suit}", card.suit);
+			lines[3] += starters[3] + template.guts[3] + enders[3];
+		});
+
+		return lines.join("\n");
 	}
 }

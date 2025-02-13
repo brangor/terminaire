@@ -8,14 +8,12 @@ export default class Dealer {
 
 	constructor(players: Array<Player>) {
 		this.players = players;
-		console.log("Initializing Dealer with players: ", players.map(player => player.name));
 		this.deck = Deck.generateStandardDeck();
 		this.deck.shuffle();
 	}
 
 	dealCardsToPlayers(handSize: number) {
 		this.players.forEach(player => {
-			console.log("Dealing cards to player ", player.name);
 			while(player.getHand().length < handSize) {
 				if (this.deck.cards.length === 0) {
 					this.deck.shuffleInDiscards();
