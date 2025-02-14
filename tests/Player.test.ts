@@ -88,7 +88,7 @@ describe("Player", () => {
 		player.selectCard(player.cards[0]);
 		
 		const expectedDisplay = 
-`┏━━━┓  
+`┏━━━┓    
 ┃♠A♠┠───┐
 ┗━━━┩♥K♥│
     └───┘`.trim();
@@ -115,7 +115,7 @@ describe("Player", () => {
 		player.selectCard(player.cards[1]);
 		
 		const expectedDisplay = 
-`┏━━┏━━━┓     
+`┏━━┏━━━┓       
 ┃♠A┃♥K♥┠──┌───┐
 ┗━━┗━━━┩♣X│♦2♦│
        └──└───┘`.trim();
@@ -145,7 +145,7 @@ describe("Player", () => {
 		player.selectCard(player.cards[2]);
 		
 		const expectedDisplay = 
-`   ┏━━┏━━━┓  
+`   ┏━━┏━━━┓    
 ┌──┃♥K┃♣A♣┠───┐
 │♠A┗┯━┗━━━┩♦A♦│
 └───┘     └───┘`.trim();

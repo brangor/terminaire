@@ -51,6 +51,7 @@ export default class Card implements CardType {
 
 	equals(anotherCard: Card): boolean {
 		return (
+			!!anotherCard &&
 			this.rank === anotherCard.rank &&
 			this.suit === anotherCard.suit
 		)

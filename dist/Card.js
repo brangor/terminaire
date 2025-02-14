@@ -36,7 +36,8 @@ class Card {
         return cards;
     }
     equals(anotherCard) {
-        return (this.rank === anotherCard.rank &&
+        return (!!anotherCard &&
+            this.rank === anotherCard.rank &&
             this.suit === anotherCard.suit);
     }
     value() {

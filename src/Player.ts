@@ -129,31 +129,28 @@ export default class Player {
 		this.currentSortType = 'suit';
 	}
 
-	handToString(): string {
+	handToString(hoveredCard?: Card): string {
 		if (this.cards.length === 0) { return ""; }
 
 		const hand = new Hand(this.cards, this.selectedCards);
-		return hand.display();
+		return hand.display(hoveredCard);
 	}
 
 	interactiveSelect() {
 		let currentIndex = 0;
 		while (true) {
-			console.log(this.handToString());
+			console.log(this.handToString(this.cards[currentIndex]));
 			console.log(`Use arrow keys or WASD to navigate, space to select/deselect, enter to finish.`);
 			console.log(`Current selection: ${this.cards[currentIndex].toString()}`);
 
 			const key = readlineSync.keyIn('', { hideEchoBack: true, mask: '', limit: 'wasd \rqABCD' });
 			console.log(`Key pressed: ${key}`);
 
-			if (key === 'w' || key === 'A') { // 'w' or up arrow
+			if (key === 'w' || key === 'a' || key === 'A' || key === 'D') {
 					currentIndex = (currentIndex - 1 + this.cards.length) % this.cards.length;
-			} else if (key === 's' || key === 'B') { // 's' or down arrow
-					currentIndex = (currentIndex + 1) % this.cards.length;
-			} else if (key === 'a' || key === 'D') { // 'a' or left arrow
-					currentIndex = (currentIndex - 1 + this.cards.length) % this.cards.length;
-			} else if (key === 'd' || key === 'C') { // 'd' or right arrow
-					currentIndex = (currentIndex + 1) % this.cards.length;
+					
+			} else if (key === 's' || key === 'B' || key === 'd' || key === 'C') {
+					currentIndex = (currentIndex + 1) % this.cards.length;			
 			} else if (key === ' ') {
 						const card = this.cards[currentIndex];
 						if (this.selectedCards.includes(card)) {
@@ -173,29 +170,34 @@ const handTemplates = {
 	"standard": {
 		"guts": [
 			"  ",
-			"",
+			"──",
 			"{suit}{rank}",
-			""
+			"──"
 		],
 		"starters": {
 			"rowStart": [
 				" ",
-				"┌──",
+				"┌",
 				"│",
-				"└──"
+				"└"
 			],
 			"unselectedPrevious": [
 				" ",
-				"┌──",
+				"┌",
 				"│",
-				"└──"
+				"└"
 			],
 			"selectedPrevious": [
 				"",
 				"",
 				"",
 				""
-			]
+			],
+			selectedHoveredPrevious: [
+				"",
+				"",
+				"",
+				""]
 		}, 
 		"enders": {
 			"unselectedNext" : [
@@ -205,7 +207,7 @@ const handTemplates = {
 				""
 			],
 			"rowEnd": [
-				"",
+				"  ",
 				"─┐",
 				"{suit}│",
 				"─┘"
@@ -216,44 +218,59 @@ const handTemplates = {
 				"",
 				""
 			],
-		}
+		},
+		"hovered": [
+			"     ",
+			"┏━━━┓",
+			"┃{suit}{rank}{suit}┃",
+			"┗━━━┛"
+		]
 	},
 	"selected": {
 		"guts":[ 
-			"┏━━",
-			"┃{suit}{rank}",
-			"",
+			"═",
+			"{rank}",
+			"═",
 			" "
 		],
 		"starters": {
 			"rowStart": [
-				"",
-				"",
-				"┗━━",
+				"╔═",
+				"║{suit}",
+				"╚═",
 				"  "
 			],
 			"selectedPrevious": [
-				"","","┗━━","  "
+				"╔═",
+				"║{suit}",
+				"╚═",
+				"  "
 			],
 			"unselectedPrevious": [
-				"",
-				"",
-				"┗┯━",
+				"╔═",
+				"║{suit}",
+				"╚═",
 				"─┘"
 			],
+			"selectedHoveredPrevious": [
+				"╔═",
+				"║{suit}",
+				"╚═",
+				"  "
+			]
 		},
 		"enders": {
 			"rowEnd": [
-				"━┓",
-				"{suit}┃",
-				"━┛",
-				" "
+				"═╗",
+				"{suit}║",
+				"═╝",
+				"  "
 			],
 			"unselectedNext": [
-				"━┓",
-				"{suit}┠──",
-				"━┩",
-				" └──"
+				"═╗",
+				"{suit}║",
+				"═╝",
+				" └"
 			],
 			"selectedNext": [
 				"",
@@ -261,7 +278,16 @@ const handTemplates = {
 				"",
 				""
 			],
-		}
+			selectedHoveredPrevious: [
+				"","","",""
+			]
+		},
+		"hovered": [
+			"┏━━━┓",
+			"┃{suit}{rank}{suit}┃",
+			"┗━━━┛",
+			"     "
+		]
 	}
 }
 
@@ -274,27 +300,37 @@ class Hand implements HandType {
 		this.selectedCards = selected;
 	}
 
-	display(): string {
+	display(hoveredCard?: Card): string {
 		const lines: string[] = ["", "", "", ""];
 
 		this.cards.forEach((card, index) => {
 			if (!card) return; // Skip undefined cards
 
+			const isHovered = hoveredCard?.equals(card);
 			const isSelected = this.selectedCards.includes(card);
 			const template = isSelected ? handTemplates.selected : handTemplates.standard;
 			const isFirstInRow = index === 0;
 			const isLastInRow = index === this.cards.length - 1;
 
-			const selectedPrevious = this.selectedCards.includes(this.cards[index - 1]);
-			const selectedNext = this.selectedCards.includes(this.cards[index + 1]);
+			const selectedPrevious: boolean = this.selectedCards.includes(this.cards[index - 1]);
+			const hoveredPrevious: boolean = hoveredCard?.equals(this.cards[index - 1]) ?? false;
+			const starters = isFirstInRow ? template.starters.rowStart : (selectedPrevious && !hoveredPrevious ? template.starters.selectedPrevious : hoveredPrevious ? template.starters.rowStart : template.starters.unselectedPrevious);
+			
+			const selectedNext: boolean = this.selectedCards.includes(this.cards[index + 1]);
+			const hoveredNext: boolean  = hoveredCard?.equals(this.cards[index + 1]) ?? false;
+			const enders = isLastInRow ? template.enders.rowEnd : (selectedNext && !hoveredNext ? template.enders.selectedNext : hoveredNext ? template.enders.rowEnd : template.enders.unselectedNext);
 
-			const starters = isFirstInRow ? template.starters.rowStart : (selectedPrevious ? template.starters.selectedPrevious : template.starters.unselectedPrevious);
-			const enders = isLastInRow ? template.enders.rowEnd : (selectedNext ? template.enders.selectedNext : template.enders.unselectedNext);
-
-			lines[0] += starters[0] + template.guts[0] + enders[0];
-			lines[1] += starters[1] + template.guts[1].replace("{suit}", card.suit).replace("{rank}", card.rank) + enders[1].replace("{suit}", card.suit);
-			lines[2] += starters[2] + template.guts[2].replace("{suit}", card.suit).replace("{rank}", card.rank) + enders[2].replace("{suit}", card.suit);
-			lines[3] += starters[3] + template.guts[3] + enders[3];
+			if (!isHovered) {
+				lines[0] += starters[0] + template.guts[0] + enders[0];
+				lines[1] += (starters[1] + template.guts[1] + enders[1]).replace("{suit}", card.suit).replace("{rank}", card.rank).replace("{suit}", card.suit);
+				lines[2] += (starters[2] + template.guts[2] + enders[2]).replace("{suit}", card.suit).replace("{rank}", card.rank).replace("{suit}", card.suit);
+				lines[3] += starters[3] + template.guts[3] + enders[3];
+			} else {
+				lines[0] += template.hovered[0];
+				lines[1] += template.hovered[1].replace("{suit}", card.suit).replace("{rank}", card.rank).replace("{suit}", card.suit);
+				lines[2] += template.hovered[2].replace("{suit}", card.suit).replace("{rank}", card.rank).replace("{suit}", card.suit);
+				lines[3] += template.hovered[3];
+			}
 		});
 
 		return "\n" + lines.join("\n");
