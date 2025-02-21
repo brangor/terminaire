@@ -37,4 +37,9 @@ describe("Deck", () => {
 		expect(deck.cards.length).toBe(52);
 		expect(deck.discards.length).toBe(0);
 	});
+
+	test("should display set of cards properly", () => {
+		const setOfCards = deck.drawOffTheTop(5);
+		console.log(deck.displaySet(setOfCards, [0,2], 1));
+	})
 });

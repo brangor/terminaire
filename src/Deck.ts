@@ -129,10 +129,10 @@ export default class Deck implements DeckType {
 		console.log(stackOutput);
 	}
 
-	displaySet(cards: Card[], selectedIndices: number[], hoveredIndex: number) {
+	displaySet(cards: Card[], selectedIndices: number[], hoveredIndex: number): string {
 		type cardState = 'default' | 'selected' | 'hovered';		
 		
-		const drawBox = (style: cardState, body: string, width: number = 5): Array<string> => {		
+		const drawBox = (style: cardState, body: string, width: number = 5): string[] => {		
 			interface BoxBits {
 				topLeft: string;
 				topRight: string;
@@ -187,11 +187,16 @@ export default class Deck implements DeckType {
 			];
 		}
 
+		let outputStreams: string[] = [];
 		const cardSet = cards.map((card, index) => {
 			const state: cardState = hoveredIndex === index ? 'hovered' : selectedIndices.includes(index) ? 'selected' : 'default';
-			return drawBox(state, `${card.rank}${card.suit}${card.rank}`);
+			const cardout = drawBox(state, `${card.rank}${card.suit}${card.rank}`);
+
+			outputStreams[0] += cardout[0];
+			outputStreams[1] += cardout[1];
+			outputStreams[2] += cardout[2];
 		});
 
-		console.log(cardSet);
+		return outputStreams.join('\n');
 	}
 }                         
