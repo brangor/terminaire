@@ -77,9 +77,9 @@ describe("Player", () => {
 		
 		const expectedDisplay = 
 `
-┏━━┏━━━┓
-┃♠A┃♥K♥┃
-┗━━┗━━━┛`.trim();
+╔══╔═══╗
+║♠A║♥K♥║
+╚══╚═══╝`.trim();
 		
 		expect(player.handToString().trim()).toEqual(expectedDisplay);
 	});
@@ -88,9 +88,9 @@ describe("Player", () => {
 		player.selectCard(player.cards[0]);
 		
 		const expectedDisplay = 
-`┏━━━┓    
-┃♠A♠┠───┐
-┗━━━┩♥K♥│
+`╔═══╗    
+║♠A♠║───┐
+╚═══╝♥K♥│
     └───┘`.trim();
 		
 		expect(player.handToString().trim()).toEqual(expectedDisplay);
@@ -100,9 +100,9 @@ describe("Player", () => {
 		player.selectCard(player.cards[1]);
 		
 		const expectedDisplay = 
-`   ┏━━━┓
-┌──┃♥K♥┃
-│♠A┗┯━━┛
+`   ╔═══╗
+┌──║♥K♥║
+│♠A╚═══╝
 └───┘ `.trim();
 		
 		expect(player.handToString().trim()).toEqual(expectedDisplay);
@@ -115,9 +115,9 @@ describe("Player", () => {
 		player.selectCard(player.cards[1]);
 		
 		const expectedDisplay = 
-`┏━━┏━━━┓       
-┃♠A┃♥K♥┠──┌───┐
-┗━━┗━━━┩♣X│♦2♦│
+`╔══╔═══╗       
+║♠A║♥K♥║──┌───┐
+╚══╚═══╝♣X│♦2♦│
        └──└───┘`.trim();
 
 		expect(player.handToString().trim()).toEqual(expectedDisplay);
@@ -130,9 +130,9 @@ describe("Player", () => {
 		player.selectCard(player.cards[4]);
 		
 		const expectedDisplay = 
-`         ┏━━┏━━━┓
-┌──┌──┌──┃♦A┃♠X♠┃
-│♠A│♥K│♣A┗┯━┗━━━┛
+`         ╔══╔═══╗
+┌──┌──┌──║♦A║♠X♠║
+│♠A│♥K│♣A╚══╚═══╝
 └──└──└───┘    `.trim();
 
 		expect(player.handToString().trim()).toEqual(expectedDisplay);
@@ -145,9 +145,9 @@ describe("Player", () => {
 		player.selectCard(player.cards[2]);
 		
 		const expectedDisplay = 
-`   ┏━━┏━━━┓    
-┌──┃♥K┃♣A♣┠───┐
-│♠A┗┯━┗━━━┩♦A♦│
+`   ╔══╔═══╗    
+┌──║♥K║♣A♣║───┐
+│♠A╚══╚═══╝♦A♦│
 └───┘     └───┘`.trim();
 
 		expect(player.handToString().trim()).toEqual(expectedDisplay);

@@ -1,20 +1,42 @@
 import type { SuitType, RankType, CardType } from './types';
 
+// to have SRS replaced with SUIT / RANK / SUIT
+const cardFrames: { [type: string]: string[] } = {
+	default: [
+		'┌───┐',
+		'│SRS│',
+		'└───┘'
+	],
+	hovered: [
+		'║───║',
+		'║SRS║',
+		'║───║'
+	],
+	selected: [
+		'┌───┐',
+		'║SRS║',
+		'└───┘'
+	]
+};
+
 export default class Card implements CardType {
 	id: number;
 	suit: SuitType;
 	rank: RankType;
 	isFaceUp: boolean = false;
+	zIndex?: number;
 	
 	constructor(
 		suit?: SuitType,
 		rank?: RankType,
-		isFaceUp: boolean = false
+		isFaceUp: boolean = false,
+		zIndex?: number
 	) {
 		this.id = Math.floor(Math.random() * 1000000);
 		this.suit = suit ?? this.randomSuit();
 		this.rank = rank ?? this.randomRank();
 		this.isFaceUp = isFaceUp;
+		this.zIndex = zIndex;
 	}
 
 	static getStandardSuits(): Array<SuitType> {

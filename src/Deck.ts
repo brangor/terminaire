@@ -1,6 +1,25 @@
 import type { DeckType, SuitType, RankType } from './types';
 import { Card } from './Card';
 
+
+const cardTemplates: { [type: string]: string[] } = {
+	default: [
+		'┌───┐',
+		'│SRS│',
+		'└───┘'
+	],
+	selected: [
+		"╔═══╗",
+		"║SRS║",
+		"╚═══╝"		
+	],
+	hovered: [
+		"┏━━━┓",
+		"┃SRS┃",
+		"┗━━━┛"
+	]
+}
+
 export default class Deck implements DeckType {
 	size: number;
 	cards: Card[];
@@ -73,6 +92,10 @@ export default class Deck implements DeckType {
 		this.shuffle();
 	}
 
+	isCardInSet(card: Card, set: Card[]): boolean {
+		return set.some(c => c.suit === card.suit && c.rank === card.rank);
+	}
+
 	displayDeck() {
 		const deckGlyphs = {
 			cardStart: [
@@ -105,4 +128,70 @@ export default class Deck implements DeckType {
 
 		console.log(stackOutput);
 	}
-}
+
+	displaySet(cards: Card[], selectedIndices: number[], hoveredIndex: number) {
+		type cardState = 'default' | 'selected' | 'hovered';		
+		
+		const drawBox = (style: cardState, body: string, width: number = 5): Array<string> => {		
+			interface BoxBits {
+				topLeft: string;
+				topRight: string;
+				bottomLeft: string;
+				bottomRight: string;
+				horizontal: string;
+				vertical: string;
+			}
+
+			type lineTypes = 'single' | 'heavy' | 'double';
+
+			const boxBits: Record<lineTypes, BoxBits> = {
+				single: {
+					topLeft: 			'┌',
+					topRight: 		'┐',
+					bottomLeft: 	'└',
+					bottomRight:	'┘',
+					horizontal: 	'─',
+					vertical: 		'│'
+				},
+				heavy: {
+					topLeft: 			'┏',
+					topRight: 		'┓',
+					bottomLeft: 	'┗',
+					bottomRight:	'┛',
+					horizontal: 	'━',
+					vertical: 		'┃'
+				},
+				double: {
+					topLeft: 			'╔',
+					topRight: 		'╗',
+					bottomLeft: 	'╚',
+					bottomRight:	'╝',
+					horizontal: 	'═',				
+					vertical: 		'║'
+				} 
+			};
+
+			let drawType: lineTypes = 'single';
+			if (style === 'hovered') {
+				drawType = 'heavy';
+			} else if (style === 'selected') {
+				drawType = 'double';
+			}
+
+			const box = boxBits[drawType];
+			
+			return [
+				box.topLeft + box.horizontal.repeat(width - 2) + box.topRight,
+				box.vertical + body + box.vertical,
+				box.bottomLeft + box.horizontal.repeat(width - 2) + box.bottomRight
+			];
+		}
+
+		const cardSet = cards.map((card, index) => {
+			const state: cardState = hoveredIndex === index ? 'hovered' : selectedIndices.includes(index) ? 'selected' : 'default';
+			return drawBox(state, `${card.rank}${card.suit}${card.rank}`);
+		});
+
+		console.log(cardSet);
+	}
+}                         

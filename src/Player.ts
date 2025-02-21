@@ -165,7 +165,6 @@ export default class Player {
 	}
 }
 
-
 const handTemplates = {
 	"standard": {
 		"guts": [
