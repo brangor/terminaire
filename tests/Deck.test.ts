@@ -40,6 +40,45 @@ describe("Deck", () => {
 
 	test("should display set of cards properly", () => {
 		const setOfCards = deck.drawOffTheTop(5);
-		console.log(deck.displaySet(setOfCards, [0,2], 1));
+		const expectedOutput = [
+			'            ╔═══╔═══╗',
+			'┌───┏━━━┓───║5♥5║6♥6║',
+			'│2♥2┃3♥3┃4♥4╚═══╚═══╝',
+			'└───┗━━━┛───┘        '
+		].join('\n');
+		expect(deck.displaySet(setOfCards, [3,4], 1)).toEqual(expectedOutput);
+	})
+	
+	test("should display set of cards properly 2", () => {
+		const setOfCards = deck.drawOffTheTop(5);
+		const expectedOutput = [
+			'╔═══╗           ╔═══╗',
+			'║2♥2║───┏━━━┓───║6♥6║',
+			'╚═══╝3♥3┃4♥4┃5♥5╚═══╝',
+			'    └───┗━━━┛───┘    '
+		].join('\n');
+		expect(deck.displaySet(setOfCards, [0,4], 2)).toEqual(expectedOutput);
+	})
+	
+	test("should display set of cards properly 3", () => {
+		const setOfCards = deck.drawOffTheTop(5);
+		const expectedOutput = [
+			'        ┏━━━┓        ',
+			'┌───┐───┃4♥4┃───┐───┐',
+			'│2♥2│3♥3┗━━━┛5♥5│6♥6│',
+			'└───┘───┘   └───┘───┘'
+		].join('\n');
+		expect(deck.displaySet(setOfCards, [2], 2)).toEqual(expectedOutput);
+	})
+	
+	test("should display set of cards properly 3", () => {
+		const setOfCards = deck.drawOffTheTop(5);
+		const expectedOutput = [
+			'╔═══╔═══╗   ╔═══╔═══╗',
+			'║2♥2║3♥3┏━━━┓5♥5║6♥6║',
+			'╚═══╚═══┃4♥4┃═══╚═══╝',
+			'        ┗━━━┛        '
+		].join('\n');
+		expect(deck.displaySet(setOfCards, [0,1,3,4], 2)).toEqual(expectedOutput);
 	})
 });

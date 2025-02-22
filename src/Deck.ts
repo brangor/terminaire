@@ -1,23 +1,75 @@
 import type { DeckType, SuitType, RankType } from './types';
 import { Card } from './Card';
 
+//default: [
+//	'┌───┐',
+//	'│SRS│',
+//	'└───┘'
+//],
+//selected: [
+//	"╔═══╗",
+//	"║SRS║",
+//	"╚═══╝"		
+//],
+//hovered: [
+//	"┏━━━┓",
+//	"┃SRS┃",
+//	"┗━━━┛"
+//]
 
-const cardTemplates: { [type: string]: string[] } = {
-	default: [
-		'┌───┐',
-		'│SRS│',
-		'└───┘'
-	],
-	selected: [
-		"╔═══╗",
-		"║SRS║",
-		"╚═══╝"		
-	],
-	hovered: [
-		"┏━━━┓",
-		"┃SRS┃",
-		"┗━━━┛"
-	]
+type lineTypes = 'single' | 'heavy' | 'double';
+interface BoxBits {
+	topLeft: string;
+	topRight: string;
+	bottomLeft: string;
+	bottomRight: string;
+	horizontal: string;
+	vertical: string;
+}
+
+const boxBits: Record<lineTypes, BoxBits> = {
+	single: {
+		topLeft: 			'┌',
+		topRight: 		'┐',
+		bottomLeft: 	'└',
+		bottomRight:	'┘',
+		horizontal: 	'─',
+		vertical: 		'│'
+	},
+	heavy: {
+		topLeft: 			'┏',
+		topRight: 		'┓',
+		bottomLeft: 	'┗',
+		bottomRight:	'┛',
+		horizontal: 	'━',
+		vertical: 		'┃'
+	},
+	double: {
+		topLeft: 			'╔',
+		topRight: 		'╗',
+		bottomLeft: 	'╚',
+		bottomRight:	'╝',
+		horizontal: 	'═',				
+		vertical: 		'║'
+	} 
+};
+
+const drawBox = (style: string, body: string, width: number = 5): string[] => {		
+	
+	let drawType: lineTypes = 'single';
+	if (style === 'hovered') {
+		drawType = 'heavy';
+	} else if (style === 'selected') {
+		drawType = 'double';
+	}
+
+	const box = boxBits[drawType];
+	
+	return [
+		box.topLeft + box.horizontal.repeat(width - 2) + box.topRight,
+		box.vertical + body + box.vertical,
+		box.bottomLeft + box.horizontal.repeat(width - 2) + box.bottomRight
+	];
 }
 
 export default class Deck implements DeckType {
@@ -131,72 +183,53 @@ export default class Deck implements DeckType {
 
 	displaySet(cards: Card[], selectedIndices: number[], hoveredIndex: number): string {
 		type cardState = 'default' | 'selected' | 'hovered';		
-		
-		const drawBox = (style: cardState, body: string, width: number = 5): string[] => {		
-			interface BoxBits {
-				topLeft: string;
-				topRight: string;
-				bottomLeft: string;
-				bottomRight: string;
-				horizontal: string;
-				vertical: string;
+
+		let outputStreams: string[] = [
+			" ".repeat(cards.length * 4 + 1),
+			" ".repeat(cards.length * 4 + 1),
+			" ".repeat(cards.length * 4 + 1),
+			" ".repeat(cards.length * 4 + 1)
+		];
+
+		const drawOrder = (cards: Card[]): number[] => {
+			const order = Array.from({ length: cards.length }, (_, i) => cards.length - 1 - i);
+			selectedIndices.sort((a, b) => a - b);
+			selectedIndices.forEach(index => {
+				const idx = order.indexOf(index);
+				if (idx > -1) {
+					order.push(order.splice(idx, 1)[0]);
+				}
+			});
+
+			const hoveredIdx = order.indexOf(hoveredIndex);
+			if (hoveredIdx > -1) {
+				order.push(order.splice(hoveredIdx, 1)[0]);
 			}
-
-			type lineTypes = 'single' | 'heavy' | 'double';
-
-			const boxBits: Record<lineTypes, BoxBits> = {
-				single: {
-					topLeft: 			'┌',
-					topRight: 		'┐',
-					bottomLeft: 	'└',
-					bottomRight:	'┘',
-					horizontal: 	'─',
-					vertical: 		'│'
-				},
-				heavy: {
-					topLeft: 			'┏',
-					topRight: 		'┓',
-					bottomLeft: 	'┗',
-					bottomRight:	'┛',
-					horizontal: 	'━',
-					vertical: 		'┃'
-				},
-				double: {
-					topLeft: 			'╔',
-					topRight: 		'╗',
-					bottomLeft: 	'╚',
-					bottomRight:	'╝',
-					horizontal: 	'═',				
-					vertical: 		'║'
-				} 
-			};
-
-			let drawType: lineTypes = 'single';
-			if (style === 'hovered') {
-				drawType = 'heavy';
-			} else if (style === 'selected') {
-				drawType = 'double';
-			}
-
-			const box = boxBits[drawType];
-			
-			return [
-				box.topLeft + box.horizontal.repeat(width - 2) + box.topRight,
-				box.vertical + body + box.vertical,
-				box.bottomLeft + box.horizontal.repeat(width - 2) + box.bottomRight
-			];
+			return order;
 		}
+		
+		console.log('drawOrder',drawOrder(cards));
+		drawOrder(cards).forEach((index) => {
+			const card = cards[index];
+			
+			const cardSelected: boolean = selectedIndices.includes(index);
+			const cardHovered: boolean = hoveredIndex === index;
+			const state: cardState = cardHovered ? 'hovered' : cardSelected ? 'selected' : 'default';
+			
+			let cardout = drawBox(state, `${card.rank}${card.suit}${card.rank}`);
+			
+			const startIndex = Math.max(0, index * 4);
+			const endIndex = startIndex + cardout[0].length;
+			
+			const blankRow = outputStreams.at(cardSelected ? -1 : 0)?.substring(startIndex, endIndex) ?? '    ';
+			cardSelected ? cardout.push(blankRow) : cardout.unshift(blankRow);
 
-		let outputStreams: string[] = [];
-		const cardSet = cards.map((card, index) => {
-			const state: cardState = hoveredIndex === index ? 'hovered' : selectedIndices.includes(index) ? 'selected' : 'default';
-			const cardout = drawBox(state, `${card.rank}${card.suit}${card.rank}`);
+			outputStreams.forEach((row, index) => {
+				outputStreams[index] = row.slice(0, startIndex) + cardout.shift() + row.slice(endIndex);
+			})
+		})
 
-			outputStreams[0] += cardout[0];
-			outputStreams[1] += cardout[1];
-			outputStreams[2] += cardout[2];
-		});
-
+		console.log(outputStreams);
 		return outputStreams.join('\n');
 	}
 }                         
