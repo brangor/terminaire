@@ -162,7 +162,7 @@ export default class Deck implements DeckType {
 			],
 			cardEndFaceUp: [
 				"──┐",
-				"{rank}{suit}│",
+				"{rank}{rank}{suit}│",
 				"──┘"
 			]
 		}

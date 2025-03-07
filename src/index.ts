@@ -10,7 +10,7 @@ const players: Array<Player> = [
 const dealer = new Dealer(players);
 
 // Deal cards to players
-dealer.dealCardsToPlayers(4);
+dealer.dealCardsToPlayers(8);
 
 // Display the deck
 dealer.deck.displayDeck();

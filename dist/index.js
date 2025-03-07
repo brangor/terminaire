@@ -12,7 +12,7 @@ const players = [
 ];
 const dealer = new Dealer_1.default(players);
 // Deal cards to players
-dealer.dealCardsToPlayers(4);
+dealer.dealCardsToPlayers(8);
 // Display the deck
 dealer.deck.displayDeck();
 // Player 1's turn

@@ -123,11 +123,11 @@ class Player {
     interactiveSelect() {
         let currentIndex = 0;
         while (true) {
+            console.clear();
+            console.log("Turn: ", this.name);
             console.log(this.handToString(this.cards[currentIndex]));
-            console.log(`Use arrow keys or WASD to navigate, space to select/deselect, enter to finish.`);
-            console.log(`Current selection: ${this.cards[currentIndex].toString()}`);
+            console.log(`Use WASD to navigate, space to select/deselect, q to finish.`);
             const key = readline_sync_1.default.keyIn('', { hideEchoBack: true, mask: '', limit: 'wasd \rqABCD' });
-            console.log(`Key pressed: ${key}`);
             if (key === 'w' || key === 'a' || key === 'A' || key === 'D') {
                 currentIndex = (currentIndex - 1 + this.cards.length) % this.cards.length;
             }
@@ -234,7 +234,7 @@ const handTemplates = {
             "unselectedPrevious": [
                 "╔═",
                 "║{suit}",
-                "╚┯",
+                "╚═",
                 "─┘"
             ],
             "selectedHoveredPrevious": [
@@ -253,7 +253,7 @@ const handTemplates = {
             ],
             "unselectedNext": [
                 "═╗",
-                "{suit}┠",
+                "{suit}║",
                 "═╝",
                 " └"
             ],
