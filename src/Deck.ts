@@ -27,7 +27,7 @@ interface BoxBits {
 	vertical: string;
 }
 
-const boxBits: Record<lineTypes, BoxBits> = {
+export const boxBits: Record<lineTypes, BoxBits> = {
 	single: {
 		topLeft: 			'┌',
 		topRight: 		'┐',
@@ -54,7 +54,7 @@ const boxBits: Record<lineTypes, BoxBits> = {
 	} 
 };
 
-const drawBox = (style: string, body: string, width: number = 5): string[] => {		
+export const drawBox = (style: string, body: string, width: number = 5): string[] => {		
 	
 	let drawType: lineTypes = 'single';
 	if (style === 'hovered') {
@@ -71,6 +71,29 @@ const drawBox = (style: string, body: string, width: number = 5): string[] => {
 		box.bottomLeft + box.horizontal.repeat(width - 2) + box.bottomRight
 	];
 }
+
+export const drawHeaderBox = (header: string, body: string, style: string): string[] => {		
+	
+	let drawType: lineTypes = 'single';
+	if (style === 'hovered') {
+		drawType = 'heavy';
+	} else if (style === 'selected') {
+		drawType = 'double';
+	}
+
+	const box = boxBits[drawType];
+	const width = body.length < header.length ? header.length : body.length;
+
+	return [
+		box.topLeft + box.horizontal.repeat(width) + box.topRight,
+		box.vertical + header + (' '.repeat(width - header.length)) + box.vertical,
+		box.bottomLeft + box.horizontal.repeat(width) + box.topRight,
+		box.vertical + body + (' '.repeat(width - body.length)) + box.vertical,
+		box.bottomLeft + box.horizontal.repeat(width) + box.bottomRight
+	];
+}
+
+
 
 export default class Deck implements DeckType {
 	size: number;

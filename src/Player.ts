@@ -1,6 +1,8 @@
 import readlineSync from 'readline-sync';
 import type { HandType } from "./types";
 import Card from "./Card";
+import GravisService from './GravisService';
+import { drawHeaderBox } from './Deck';
 
 type SortType = 'none' | 'suit' | 'rank';
 
@@ -10,10 +12,12 @@ export default class Player {
 	selectedCards: Array<Card> = [];
 	currentSortType: SortType = "none";
 	returnPile: Array<Card> = []; // temp non-player storage for dealer to pick up
+	gravisService: GravisService;
 
 	constructor(name: string, cards: Array<Card> = []) {
 		this.name = name;
 		this.cards = cards;
+		this.gravisService = new GravisService();
 	}
 
 	awaitingDealerAction(): boolean {
@@ -142,7 +146,12 @@ export default class Player {
 			console.clear();
 			console.log("Turn: ", this.name)
 			console.log(this.handToString(this.cards[currentIndex]));
-			console.log(`Use WASD to navigate, space to select/deselect, q to finish.`);
+			
+			const hoveredCard = this.cards[currentIndex];
+			const cardMeaning = this.gravisService.getCardMeaning(hoveredCard);
+			
+			console.log(drawHeaderBox(hoveredCard.toString(), cardMeaning, 'selected'))
+			console.log(`\nUse WASD to navigate, space to select/deselect, q to finish.`);
 
 			const key = readlineSync.keyIn('', { hideEchoBack: true, mask: '', limit: 'wasd \rqABCD' });			
 

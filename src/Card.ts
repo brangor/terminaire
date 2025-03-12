@@ -1,24 +1,5 @@
 import type { SuitType, RankType, CardType } from './types';
 
-// to have SRS replaced with SUIT / RANK / SUIT
-const cardFrames: { [type: string]: string[] } = {
-	default: [
-		'┌───┐',
-		'│SRS│',
-		'└───┘'
-	],
-	hovered: [
-		'║───║',
-		'║SRS║',
-		'║───║'
-	],
-	selected: [
-		'┌───┐',
-		'║SRS║',
-		'└───┘'
-	]
-};
-
 export default class Card implements CardType {
 	id: number;
 	suit: SuitType;
