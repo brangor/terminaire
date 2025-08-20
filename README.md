@@ -1,19 +1,21 @@
-# My Node TypeScript Project
+# T E R M I N A I R E
 
 ## Description
-This project is a Node.js application built with TypeScript. It serves as a template for developing scalable and maintainable applications using TypeScript.
+Demo app that looks like this:
+```txt
+┏━━━┓┌──┌───┐
+┃♦7♦┃│♦K│♠5♠│
+┗━━━┛└──└───┘
+[
+  '╔══════════════════════╗',
+  '║7♦                    ║',
+  '╚══════════════════════╗',
+  '║The Alchemist (Change)║',
+  '╚══════════════════════╝'
+]
+```
 
-## Project Structure
-```
-my-node-ts-project
-├── src
-│   ├── index.ts         # Entry point of the application
-│   └── types
-│       └── index.ts     # Custom types and interfaces
-├── package.json          # npm configuration file
-├── tsconfig.json         # TypeScript configuration file
-└── README.md             # Project documentation
-```
+Playing around with 'boxdraw' and terminal graphics in a Node/typescript project.
 
 ## Setup Instructions
 1. Clone the repository:
@@ -34,6 +36,3 @@ To run the application, use the following command:
 ```
 npm start
 ```
-
-## Contributing
-Feel free to submit issues or pull requests for improvements or bug fixes.
