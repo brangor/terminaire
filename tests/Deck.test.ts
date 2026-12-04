@@ -64,14 +64,14 @@ describe("Deck", () => {
 		const setOfCards = deck.drawOffTheTop(5);
 		const expectedOutput = [
 			'        ┏━━━┓        ',
-			'┌───┐───┃4♥4┃───┐───┐',
+			'┌───┌───┃4♥4┃───┌───┐',
 			'│2♥2│3♥3┗━━━┛5♥5│6♥6│',
-			'└───┘───┘   └───┘───┘'
+			'└───└───┘   └───└───┘'
 		].join('\n');
 		expect(deck.displaySet(setOfCards, [2], 2)).toEqual(expectedOutput);
 	})
 	
-	test("should display set of cards properly 3", () => {
+	test("should display set of cards properly 4", () => {
 		const setOfCards = deck.drawOffTheTop(5);
 		const expectedOutput = [
 			'╔═══╔═══╗   ╔═══╔═══╗',

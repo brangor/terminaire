@@ -1,5 +1,6 @@
 import type { DeckType, SuitType, RankType } from './types';
 import { Card } from './Card';
+import { cursorTo, clearScreenDown } from 'readline';
 
 //default: [
 //	'┌───┐',
@@ -15,7 +16,10 @@ import { Card } from './Card';
 //	"┏━━━┓",
 //	"┃SRS┃",
 //	"┗━━━┛"
-//]
+//,
+	//cardBack: [
+	//	"░░░"
+	//]
 
 type lineTypes = 'single' | 'heavy' | 'double';
 interface BoxBits {
@@ -181,18 +185,11 @@ export default class Deck implements DeckType {
 		console.log(stackOutput);
 	}
 
-	displaySet(cards: Card[], selectedIndices: number[], hoveredIndex: number): string {
+	displaySet(cards: Card[], selectedIndices: number[], hoveredIndex: number): void {
 		type cardState = 'default' | 'selected' | 'hovered';		
 
-		let outputStreams: string[] = [
-			" ".repeat(cards.length * 4 + 1),
-			" ".repeat(cards.length * 4 + 1),
-			" ".repeat(cards.length * 4 + 1),
-			" ".repeat(cards.length * 4 + 1)
-		];
-
 		const drawOrder = (cards: Card[]): number[] => {
-			const order = Array.from({ length: cards.length }, (_, i) => cards.length - 1 - i);
+			const order = Array.from({ length: cards.length }, (_, i) => cards.length - 1 - i).reverse();
 			selectedIndices.sort((a, b) => a - b);
 			selectedIndices.forEach(index => {
 				const idx = order.indexOf(index);
@@ -207,29 +204,39 @@ export default class Deck implements DeckType {
 			}
 			return order;
 		}
-		
-		console.log('drawOrder',drawOrder(cards));
+
+		const terminalWidth = process.stdout.columns;
+		const terminalHeight = process.stdout.rows;
+
+		// Clear the screen
+		cursorTo(process.stdout, 0, 0);
+		clearScreenDown(process.stdout);
+
 		drawOrder(cards).forEach((index) => {
 			const card = cards[index];
-			
+
 			const cardSelected: boolean = selectedIndices.includes(index);
 			const cardHovered: boolean = hoveredIndex === index;
 			const state: cardState = cardHovered ? 'hovered' : cardSelected ? 'selected' : 'default';
-			
+
 			let cardout = drawBox(state, `${card.rank}${card.suit}${card.rank}`);
-			
-			const startIndex = Math.max(0, index * 4);
-			const endIndex = startIndex + cardout[0].length;
-			
-			const blankRow = outputStreams.at(cardSelected ? -1 : 0)?.substring(startIndex, endIndex) ?? '    ';
-			cardSelected ? cardout.push(blankRow) : cardout.unshift(blankRow);
+			const startX = (index * 8) % terminalWidth; // Adjust spacing between cards
+			const startY = Math.floor((index * 8) / terminalWidth) * 6; // Adjust spacing between rows
 
-			outputStreams.forEach((row, index) => {
-				outputStreams[index] = row.slice(0, startIndex) + cardout.shift() + row.slice(endIndex);
-			})
-		})
+			// Write background characters first (green felt effect)
+			const greenBackground = '\x1b[42m'; // ANSI escape code for green background
+			const resetBackground = '\x1b[0m'; // ANSI escape code to reset background
 
-		console.log(outputStreams);
-		return outputStreams.join('\n');
+			for (let y = -2; y < cardout.length + 2; y++) {
+					cursorTo(process.stdout, startX - 2, startY + y);
+					process.stdout.write(greenBackground + ' '.repeat(cardout[0].length + 4) + resetBackground);
+			}
+
+			// Write foreground characters (cards)
+			cardout.forEach((line, lineIndex) => {
+					cursorTo(process.stdout, startX, startY + lineIndex);
+					process.stdout.write(line);
+			});
+		});
 	}
-}                         
+}

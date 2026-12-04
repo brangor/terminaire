@@ -1,6 +1,7 @@
 import readlineSync from 'readline-sync';
 import type { HandType } from "./types";
 import Card from "./Card";
+import Deck from './Deck';
 
 type SortType = 'none' | 'suit' | 'rank';
 
@@ -129,7 +130,7 @@ export default class Player {
 		this.currentSortType = 'suit';
 	}
 
-	handToString(hoveredCard?: Card): string {
+	handToString(hoveredCard: Card): string {
 		if (this.cards.length === 0) { return ""; }
 
 		const hand = new Hand(this.cards, this.selectedCards);
@@ -299,7 +300,9 @@ class Hand implements HandType {
 		this.selectedCards = selected;
 	}
 
-	display(hoveredCard?: Card): string {
+	display(hoveredCard: Card): string {
+		new Deck().displaySet(this.cards, this.selectedCards.map((card) => this.cards.indexOf(card)), this.cards.indexOf(hoveredCard))
+		
 		const lines: string[] = ["", "", "", ""];
 
 		this.cards.forEach((card, index) => {
