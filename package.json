@@ -25,5 +25,8 @@
     "typescript": "^4.5.0"
   },
   "author": "",
-  "license": "ISC"
+  "license": "ISC",
+  "engines": {
+    "node": ">=24"
+  }
 }
